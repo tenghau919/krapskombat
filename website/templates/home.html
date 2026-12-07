@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='home.css') }}"
+    />
+    <title>Document</title>
+  </head>
+  <body>
+    <div class="start-button">
+      <a href="/login">
+        <img
+          class="image-start-button"
+          src="{{ url_for('static', filename='button design start (1).png') }}"
+          alt="Start Game"
+        />
+      </a>
+    </div>
+
+    <button
+      class="howtoplay-button"
+      type="button"
+      onclick="document.getElementById('picPopup').showModal()"
+    >
+      <img
+        class="image-howtoplay"
+        src="{{ url_for('static', filename='button design How To Play (1).png') }}"
+        alt="How to Play"
+      />
+    </button>
+
+    <dialog id="picPopup">
+      <img
+        class="how-to-play-popup"
+        src="{{ url_for('static', filename='howtoplayinstructions (1) (1).png') }}"
+        alt="Popup image"
+      />
+      <br /><br />
+      <button
+        type="button"
+        onclick="document.getElementById('picPopup').close()"
+      >
+        Close
+      </button>
+    </dialog>
+
+    <audio
+      id="bgMusic"
+      src="{{ url_for('static', filename='backgroundmusic.mp3') }}"
+      loop
+    ></audio>
+
+    <audio
+      id="introAudio"
+      src="{{ url_for('static', filename='KRAPSKOMBAT-HOMEPAGE.mp3') }}"
+    ></audio>
+
+    <script>
+      const bgMusic = document.getElementById("bgMusic");
+      bgMusic.volume = 0.4;
+
+      const introAudio = document.getElementById("introAudio");
+      introAudio.volume = 0.7;
+
+      document.addEventListener(
+        "click",
+        () => {
+          bgMusic
+            .play()
+            .catch((err) => console.error("Audio play failed:", err));
+
+          introAudio
+            .play()
+            .catch((err) => console.error("Intro audio failed:", err));
+        },
+        { once: true },
+      );
+    </script>
+
+    <script
+      type="text/javascript"
+      src="{{ url_for('static', filename='index.js') }}"
+    ></script>
+    <div class="logo">
+      <img
+        class="logo-image"
+        src="{{url_for('static', filename='kk logo.png')}}"
+      />
+    </div>
+  </body>
+</html>

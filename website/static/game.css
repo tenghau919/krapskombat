@@ -1,0 +1,676 @@
+body{
+  margin: 0;
+  min-height: 100vh;
+  background-image: url("/static/table.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.logout-button {
+    position: fixed;
+    top: 2%;
+    left: 2%;
+    width: fit-content;
+    height: auto;
+    z-index: 9999;
+}
+
+.logout-button-image {
+    display: block;
+    width: 12.5vw;
+    height: auto;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.logout-button:hover .logout-button-image,
+.logout-button:active .logout-button-image {
+    transform: scale(1.05);
+    filter: brightness(1.4) drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+}
+
+.image-getpoints{
+  width: 13%;
+  position: fixed;
+  top: 2%;
+  right: 2%;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.getpoints-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.getpoints-button:hover .image-getpoints,
+.getpoints-button:active .image-getpoints {
+    transform: scale(1.05);
+    filter: brightness(1.4);
+}
+
+dialog#picPopup::backdrop,
+dialog#codeDialog::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(3px);
+}
+
+dialog#picPopup {
+  width: fit-content;
+  max-width: 90vw;
+  margin: auto;
+  padding: 20px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  text-align: center;
+  overflow: visible;
+}
+
+
+img.get-points-popup {
+  display: block;
+  width: 60%;
+  max-width: 68vw;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(0, 255, 100, 0.4);
+}
+
+
+dialog#picPopup button,
+dialog#codeDialog button {
+  margin-top: 15px;
+  padding: 10px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: #1a2e1a;
+  border: 2px solid #00ff66;
+  border-radius: 25px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+dialog#picPopup button:hover,
+dialog#codeDialog button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(0, 255, 102, 0.8);
+}
+
+dialog#picPopup[open],
+dialog#codeDialog[open] {
+  animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+dialog#picPopup[open]::backdrop,
+dialog#codeDialog[open]::backdrop {
+  animation: fadeInBackdrop 0.25s ease forwards;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.75) translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.balance-box {
+  width: 18%;
+  right: 0;
+  top: 15%;
+  position: fixed;
+  container-type: inline-size;
+}
+
+.balance-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the number is written on top of the balance picture */
+.balance-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Bitcount Grid Double", monospace;
+  font-size: 3vw; /* fallback for old browsers */
+  font-size: 14cqw; /* scales with the width of the balance picture */
+  color: white;
+}
+
+
+#startBtn,
+#rollBtn,
+#againBtn {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: fit-content;
+    height: fit-content;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 20;
+    border: none;
+}
+
+.roll-button-image,
+.roll-again-button-image,
+.play-again-button-image {
+    display: block;
+    width: 400px;
+    height: auto;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+#startBtn:hover .roll-button-image,
+#startBtn:active .roll-button-image,
+#rollBtn:hover .roll-again-button-image,
+#rollBtn:active .roll-again-button-image,
+#againBtn:hover .play-again-button-image,
+#againBtn:active .play-again-button-image {
+    transform: scale(1.05);
+    filter: brightness(1.4);
+}
+
+
+#bet {
+    position: fixed;
+    bottom: 24.1%;
+    left: 44%;
+    transform: translateX(-50%);
+
+    width: 143px;
+    height: 64px;
+    padding: 4px 8px;
+
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: url("/static/Asset 2@4x.png") center / 100% 100% no-repeat;
+
+    font-family: "Bitcount Grid Double", monospace;
+    font-size: 30px;
+    color: white;
+    caret-color: #111111;
+    text-align: center;
+    z-index: 9999;
+    display: block;
+}
+
+#bet:focus {
+    outline: none;
+    border: none;
+}
+
+#bet::placeholder{
+  font-size: 15px;
+}
+
+    #bet::-webkit-outer-spin-button,
+    #bet::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+         margin: 0;
+    }
+
+#allInBtn {
+    position: fixed;
+    bottom: 24%;
+    left: 56%;
+    transform: translateX(-50%);
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: fit-content;
+    height: fit-content;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 9999;
+}
+
+.allIn-button-image {
+    display: block;
+    width: 160px;
+    height: auto;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+#allInBtn:hover .allIn-button-image,
+#allInBtn:active .allIn-button-image {
+    transform: scale(1.05);
+    filter: brightness(1.4);
+}
+
+#musicBtn {
+    position: fixed;
+    top: 140px;
+    left: 3%;
+    width: fit-content;
+    height: fit-content;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    z-index: 9999;
+}
+
+#musicBtn:focus,
+#musicBtn:focus-visible,
+#musicBtn:active {
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.music-button-image {
+    display: block;
+    width: 100px;
+    height: auto;
+    object-fit: contain;
+}
+
+.die {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: 80px; height: 80px;
+  padding: 10px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff, #e2dccb);
+  box-shadow:
+    inset -4px -4px 8px rgba(0, 0, 0, 0.15),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.9),
+    0 6px 0 #bdb59e,
+    0 14px 18px rgba(0, 0, 0, 0.35);
+}
+
+.result-popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 7vh;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.result-popup.popup-fade-out {
+  opacity: 0;
+}
+
+.result-popup[hidden] {
+  display: none;
+}
+
+.result-popup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.result-popup-card.popup-pop {
+  animation: popupBounceIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.result-popup-card img {
+  max-width: 60vw;
+  max-height: 52vh;
+  border-radius: 10px;
+}
+
+@keyframes popupBounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(24px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.05) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ================= dice game ================= */
+
+/* only one panel (bet / roll again / play again) shows at a time */
+.panel {
+  display: none;
+}
+
+.panel.show {
+  display: block;
+}
+
+/* text on the "roll again" / "play again" buttons until you add pictures */
+#rollBtn,
+#againBtn {
+  font-family: "Bitcount Grid Double", monospace;
+  font-size: 28px;
+  color: white;
+}
+
+/* where the dice land on the table */
+.dice {
+  position: fixed;
+  top: 36%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 1.5rem;
+  z-index: 10;
+}
+
+/* "Total: 7" and the win / lose message under the dice */
+#total,
+#message {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 600px);
+  margin: 0;
+  text-align: center;
+  font-family: "Bitcount Grid Double", monospace;
+  color: white;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  z-index: 10;
+}
+
+#total {
+  top: 50%;
+  font-size: 22px;
+}
+
+#message {
+  top: 56%;
+  font-size: 24px;
+}
+
+#message.error {
+  color: #ff7b7b;
+}
+
+.die div {
+  display: grid;
+}
+
+.pip {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #555, #000 70%);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.6), /* makes the dot look pressed in */
+    0 1px 1px rgba(255, 255, 255, 0.8); /* light catching the bottom rim */
+  place-self: center;
+}
+
+.die.rolling {
+  animation: tumble 5s ease-out; /* the real duration is set by ROLL_MS in game.html */
+}
+
+@keyframes tumble {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-60px) rotate(calc(var(--turns) * 180deg));
+  }
+  55% {
+    transform: translateY(0) rotate(calc(var(--turns) * 300deg));
+  }
+  72% {
+    transform: translateY(-20px) rotate(calc(var(--turns) * 340deg));
+  }
+  100% {
+    transform: translateY(0) rotate(calc(var(--turns) * 360deg));
+  }
+}
+
+.die:nth-child(2).rolling {
+  animation-delay: 0.08s;
+}
+
+/* the amount buttons inside the Get Points popup */
+.amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* the "Insert dev code" popup */
+dialog#codeDialog {
+  width: fit-content;
+  max-width: 90vw;
+  margin: auto;
+  padding: 24px 32px;
+  border: 2px solid #00ff66;
+  border-radius: 16px;
+  background: #0f1d0f;
+  color: #fff;
+  text-align: center;
+  font-family: "Bitcount Grid Double", monospace;
+  box-shadow: 0 0 25px rgba(0, 255, 100, 0.4);
+}
+
+dialog#codeDialog h2 {
+  margin-top: 0;
+}
+
+dialog#codeDialog input {
+  padding: 10px;
+  font-size: 18px;
+  text-align: center;
+  color: #fff;
+  background: #0b150b;
+  border: 2px solid #00ff66;
+  border-radius: 12px;
+  outline: none;
+}
+
+dialog#codeDialog button {
+  margin: 15px 6px 0;
+}
+
+#codeError {
+  min-height: 1.4em;
+  color: #ff7b7b;
+}
+
+@media (max-width: 767px){
+  .logout-button-image{
+    width: 26%;
+    margin-top: 0.5%;
+    margin-left: 3%;
+  }
+
+  .image-getpoints{
+    width: 25%;
+    top: 2.1%;
+    margin-right: 3%;
+
+  }
+
+  img.get-points-popup{
+    width: auto;
+    height: auto;
+    max-width: 90vw;
+    max-height: 65vh;
+  }
+
+  .balance-box {
+  position: fixed;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%); 
+  width: 35%; 
+  }
+
+  .roll-button-image,
+  .roll-again-button-image,
+  .play-again-button-image{
+    width: 150%;
+  }
+
+  #allInBtn {
+        bottom: 170px;
+        left: 75%; 
+        transform: translateX(-50%);
+    }
+
+    #bet {
+        bottom: 170px;
+        left: 25%; 
+        transform: translateX(-50%);
+    }
+
+    #musicBtn {
+        width: 20%;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+    }
+
+    #musicBtn .music-button-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .get-points-popup {
+       display: block;
+        width: 700px;
+        max-width: 90vw;
+        height: auto;
+    }
+
+    .result-popup {
+      justify-content: center;
+      padding-top: 0;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .result-popup-card img {
+      max-width: 90vw;
+      max-height: 45vh;
+  }
+}
+
+
+
+
+
+
+@media (min-width: 768px) and (max-width: 1032px) {
+  .image-getpoints{
+    width: 20%;
+    top: 1%;
+    margin-right: 3%;
+  }
+
+    .logout-button-image{
+    width: 20%;
+    margin-top: -7px;
+    margin-left: 3.5%;
+  }
+
+
+  .balance-box {
+  position: fixed;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%); 
+  width: 35%; 
+  }
+
+    #allInBtn {
+        bottom: 20%;
+        left: 65%; 
+        transform: translateX(-50%);
+    }
+
+    .allIn-button-image{
+      width: 60%;
+    }
+        #bet {
+        bottom: 20%; 
+        left: 35%; 
+        transform: translateX(-50%);
+        width: 19%;
+        height: 6.5%;
+    }
+  
+    .music-button-image{
+      width: 120px;
+    }
+    
+    img.get-points-popup {
+      display: block;
+      width: 850px;
+      max-width: 90vw;
+      height: auto;
+}
+
+}

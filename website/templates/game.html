@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='game.css') }}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a href="{{ url_for('auth.logout') }}" class="logout-button">
+      <img
+        class="logout-button-image"
+        src="{{ url_for('static', filename='log out button (1).png') }}"
+      />
+    </a>
+
+    <button
+      class="getpoints-button"
+      type="button"
+      onclick="document.getElementById('picPopup').showModal()"
+    >
+      <img
+        class="image-getpoints"
+        src="{{ url_for('static', filename='button design GET POINTS (1).png') }}"
+        alt="Get Points"
+      />
+    </button>
+
+    <dialog id="picPopup">
+      <img
+        class="get-points-popup"
+        src="{{ url_for('static', filename='purchase (1).png') }}"
+        alt="Popup image"
+      />
+      <br /><br />
+      <div class="amount-row">
+        <button type="button" class="amount" data-amount="900">900</button>
+        <button type="button" class="amount" data-amount="1800">1800</button>
+        <button type="button" class="amount" data-amount="4500">4500</button>
+        <button type="button" class="amount" data-amount="9200">9200</button>
+      </div>
+      <button
+        type="button"
+        onclick="document.getElementById('picPopup').close()"
+      >
+        Close
+      </button>
+    </dialog>
+
+    <dialog id="codeDialog">
+      <h2>Insert dev code</h2>
+      <p id="codeAmount"></p>
+      <input id="devCode" autocomplete="off" />
+      <p id="codeError"></p>
+      <button type="button" id="submitCode">Submit</button>
+      <button type="button" id="cancelCode">Cancel</button>
+    </dialog>
+
+    <div class="balance-box">
+      <img
+        class="balance-image"
+        src="{{url_for('static', filename='Asset 2@4x.png')}}"
+      />
+      <span id="balance" class="balance-text"></span>
+    </div>
+
+    <div class="dice" id="dice"></div>
+    <p id="total"></p>
+    <p id="message"></p>
+
+    <div class="panel show" id="betPanel">
+      <input id="bet" type="number" min="1" placeholder="Place your bet!" />
+      <button id="startBtn">
+        <img
+          class="roll-button-image"
+          src="{{url_for('static', filename='button design roll (1).png')}}"
+        />
+      </button>
+      <button id="allInBtn">
+        <img
+          class="allIn-button-image"
+          src="{{url_for('static', filename='button design all in.png')}}"
+        />
+      </button>
+    </div>
+
+    <div class="panel" id="rollPanel">
+      <button id="rollBtn" type="button">
+        <img
+          class="roll-again-button-image"
+          src="{{ url_for('static', filename='roll again button (1).png') }}"
+          alt="Roll again"
+        />
+      </button>
+    </div>
+
+    <!-- shown after a round is over -->
+    <div class="panel" id="againPanel">
+      <button id="againBtn" type="button">
+        <img
+          class="play-again-button-image"
+          src="{{ url_for('static', filename='button design play again (1).png') }}"
+          alt="Play again"
+        />
+      </button>
+    </div>
+
+    <audio
+      id="Gamemusic"
+      src="{{ url_for('static', filename='gamemusic.mp3') }}"
+      loop
+    ></audio>
+
+    <script>
+      const bgMusic = document.getElementById("Gamemusic");
+      bgMusic.volume = 0.4;
+
+      document.addEventListener(
+        "click",
+        () => {
+          bgMusic
+            .play()
+            .catch((err) => console.error("Audio play failed:", err));
+        },
+        { once: true },
+      );
+    </script>
+
+    <button id="musicBtn" type="button" aria-label="Toggle music">
+      <img
+        id="musicBtnImg"
+        class="music-button-image"
+        src="{{ url_for('static', filename='musik on.png') }}"
+        alt="Music On"
+      />
+    </button>
+
+    <script>
+      const MUSIC_ON_SRC = "{{ url_for('static', filename='musik on.png') }}";
+
+      const MUSIC_OFF_SRC =
+        "{{ url_for('static', filename='musik off (1).png') }}";
+
+      const musicBtn = document.getElementById("musicBtn");
+      const musicBtnImg = document.getElementById("musicBtnImg");
+
+      if (
+        typeof bgMusic !== "undefined" &&
+        bgMusic &&
+        musicBtn &&
+        musicBtnImg
+      ) {
+        musicBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+
+          if (bgMusic.paused) {
+            bgMusic.muted = false;
+            bgMusic.play();
+            musicBtnImg.src = MUSIC_ON_SRC;
+            musicBtnImg.alt = "Music On";
+          } else {
+            bgMusic.muted = !bgMusic.muted;
+            musicBtnImg.src = bgMusic.muted ? MUSIC_OFF_SRC : MUSIC_ON_SRC;
+            musicBtnImg.alt = bgMusic.muted ? "Music Off" : "Music On";
+          }
+        });
+      }
+    </script>
+
+    <div id="resultPopup" class="result-popup" hidden>
+      <div class="result-popup-card">
+        <img id="resultImage" alt="Round result" hidden />
+        <audio id="resultAudio"></audio>
+      </div>
+    </div>
+
+    <script>
+      const diceEl = document.getElementById("dice");
+      const totalEl = document.getElementById("total");
+      const messageEl = document.getElementById("message");
+      const balanceEl = document.getElementById("balance");
+      const panels = {
+        bet: document.getElementById("betPanel"),
+        roll: document.getElementById("rollPanel"),
+        again: document.getElementById("againPanel"),
+      };
+
+      const PIPS = {
+        1: [5],
+        2: [1, 9],
+        3: [1, 5, 9],
+        4: [1, 3, 7, 9],
+        5: [1, 3, 5, 7, 9],
+        6: [1, 3, 4, 6, 7, 9],
+      };
+
+      function setFace(die, face) {
+        [...die.children].forEach((slot, i) => {
+          slot.replaceChildren();
+          if (PIPS[face].includes(i + 1)) {
+            const pip = document.createElement("div");
+            pip.className = "pip";
+            slot.appendChild(pip);
+          }
+        });
+      }
+
+      function drawDie(face) {
+        const die = document.createElement("div");
+        die.className = "die";
+        for (let cell = 1; cell <= 9; cell++) {
+          die.appendChild(document.createElement("div"));
+        }
+        setFace(die, face);
+        return die;
+      }
+
+      let balance = 0; // latest balance from Flask, used by the All in button
+
+      // Shows one panel (bet / roll / again) and hides the others.
+      // showPanel("none") hides all of them.
+      function showPanel(name) {
+        for (const key in panels)
+          panels[key].classList.toggle("show", key === name);
+      }
+
+      function setBalance(n) {
+        balance = n;
+        balanceEl.textContent = n;
+      }
+
+      function setMessage(text, isError = false) {
+        messageEl.textContent = text;
+        messageEl.className = isError ? "error" : "";
+      }
+
+      // Sends a POST request to Flask and returns the JSON it sends back
+      async function post(url, body = {}) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (res.status === 401) {
+          window.location = "/login";
+          throw new Error("Please log in.");
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Something went wrong.");
+        return data;
+      }
+
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const TURNS = 4; // how long roll takes
+      const ROLL_MS = TURNS * 300;
+      const FLASH_MS = 80;
+
+      // Flashes random faces for a moment, then lands on the real dice
+      async function animateRoll(finalDice) {
+        const dice = finalDice.map(() => drawDie(1));
+        dice.forEach((d) => {
+          d.style.setProperty("--turns", TURNS);
+          d.style.animationDuration = ROLL_MS + "ms";
+          d.classList.add("rolling");
+        });
+        diceEl.replaceChildren(...dice);
+
+        for (let i = 0; i < ROLL_MS / FLASH_MS; i++) {
+          dice.forEach((d) => setFace(d, 1 + Math.floor(Math.random() * 6)));
+          await sleep(FLASH_MS);
+        }
+
+        dice.forEach((d, i) => setFace(d, finalDice[i]));
+        dice.forEach((d) => d.classList.remove("rolling"));
+      }
+
+      // Takes whatever Flask replied with and updates the page
+      async function showResult(data) {
+        await animateRoll(data.dice);
+        totalEl.textContent = "Total: " + data.total;
+        setBalance(data.balance);
+
+        if (data.status === "won") {
+          setMessage("You won " + data.winnings + "!");
+          showPanel("again");
+        } else if (data.status === "lost") {
+          if (data.balance <= 0) {
+            setMessage("You lost. You have no points left, so you can't play.");
+            showPanel("none"); // nothing to click except Get Points
+          } else {
+            setMessage("You lost.");
+            showPanel("again");
+          }
+        } else {
+          setMessage(
+            "Your point is " + data.point + ". Roll it again before a 7.",
+          );
+          showPanel("roll");
+        }
+      }
+
+      let busy = false; // true while a roll is happening, so double clicks are ignored
+
+      async function run(request) {
+        if (busy) return;
+        busy = true;
+        try {
+          await showResult(await request());
+        } catch (err) {
+          setMessage(err.message, true);
+        } finally {
+          busy = false;
+        }
+      }
+
+      function handleRoundData(data) {
+        if (data && (data.status === "won" || data.status === "lost")) {
+          setTimeout(() => {
+            if (typeof window.showRoundResult === "function") {
+              window.showRoundResult(data);
+            }
+          }, 2000);
+        }
+        return data;
+      }
+
+      document.getElementById("startBtn").onclick = () =>
+        run(() =>
+          post("/api/start", {
+            bet: document.getElementById("bet").value,
+          }).then(handleRoundData),
+        );
+
+      document.getElementById("allInBtn").onclick = () =>
+        run(() => post("/api/start", { bet: balance }).then(handleRoundData));
+
+      document.getElementById("rollBtn").onclick = () =>
+        run(() => post("/api/roll").then(handleRoundData));
+
+      document.getElementById("againBtn").onclick = () => {
+        diceEl.replaceChildren();
+        totalEl.textContent = "";
+        setMessage("");
+        showPanel("bet");
+      };
+
+      // ----- Get Points: pick an amount, then enter the dev code -----
+
+      const pointsDialog = document.getElementById("picPopup");
+      const codeDialog = document.getElementById("codeDialog");
+      const codeInput = document.getElementById("devCode");
+      const codeError = document.getElementById("codeError");
+      let pendingAmount = null; // the amount picked in the first popup
+
+      document.getElementById("cancelCode").onclick = () => codeDialog.close();
+
+      // Step 1: pick an amount, then the dev code popup opens
+      for (const button of document.querySelectorAll(".amount")) {
+        button.onclick = () => {
+          pendingAmount = button.dataset.amount;
+          document.getElementById("codeAmount").textContent =
+            pendingAmount + " points";
+          codeInput.value = "";
+          codeError.textContent = "";
+          pointsDialog.close();
+          codeDialog.showModal();
+        };
+      }
+
+      // Step 2: send the amount and code to Flask, which checks the code
+      async function submitCode() {
+        // true if you were locked out of playing before this top-up
+        const balanceWasZero =
+          balance <= 0 && !panels.roll.classList.contains("show");
+        try {
+          const data = await post("/api/topup", {
+            amount: pendingAmount,
+            code: codeInput.value,
+          });
+          setBalance(data.balance);
+          if (balanceWasZero) {
+            document.getElementById("againBtn").click(); // back to the bet screen
+          }
+          codeDialog.close();
+        } catch (err) {
+          codeError.textContent = err.message; // stays open so they can try again
+        }
+      }
+
+      document.getElementById("submitCode").onclick = submitCode;
+      codeInput.onkeydown = (e) => {
+        if (e.key === "Enter") submitCode();
+      };
+
+      // ----- on page load, ask Flask for the current balance -----
+      fetch("/api/balance")
+        .then((r) => {
+          if (r.status === 401) {
+            window.location = "/login";
+            return null;
+          }
+          return r.json();
+        })
+        .then((d) => {
+          if (!d) return;
+          setBalance(d.balance);
+          if (d.active) {
+            setMessage(
+              "Your number is " + d.point + ". Roll it again before a 7.",
+            );
+            showPanel("roll");
+          } else if (d.balance <= 0) {
+            setMessage("You have no points, so you can't play.");
+            showPanel("none");
+          }
+        });
+    </script>
+
+    <script
+      type="text/javascript"
+      src="{{ url_for('static', filename='index.js') }}"
+    ></script>
+  </body>
+</html>
